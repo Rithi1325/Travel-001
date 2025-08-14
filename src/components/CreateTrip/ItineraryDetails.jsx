@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
+import PropTypes from 'prop-types';
 
-export default function ItineraryDetails({ tripData, updateTripData }) {
+export default function ItineraryDetails({ tripData, updateTripData, addArrayField }) {
   const [newStop, setNewStop] = useState({
     name: "",
     time: "",
@@ -8,6 +9,35 @@ export default function ItineraryDetails({ tripData, updateTripData }) {
     additionalCost: 0,
     image: ""
   });
+
+  const validateStop = useCallback(() => {
+    if (!newStop.name.trim()) {
+      alert('Stop name is required');
+      return false;
+    }
+    if (!newStop.description.trim()) {
+      alert('Stop description is required');
+      return false;
+    }
+    return true;
+  }, [newStop]);
+
+  const handleAddStop = useCallback(() => {
+    if (!validateStop()) return;
+    
+    addArrayField("stops", {
+      ...newStop,
+      additionalCost: Number(newStop.additionalCost) || 0
+    });
+    
+    setNewStop({
+      name: "",
+      time: "",
+      description: "",
+      additionalCost: 0,
+      image: ""
+    });
+  }, [newStop, addArrayField, validateStop]);
 
   const [newFaq, setNewFaq] = useState({
     question: "",
@@ -22,23 +52,6 @@ export default function ItineraryDetails({ tripData, updateTripData }) {
 
   const [newInclusion, setNewInclusion] = useState("");
   const [newExclusion, setNewExclusion] = useState("");
-
-  const addArrayField = (field, value) => {
-    updateTripData(field, Array.isArray(tripData[field]) ? [...tripData[field], value] : [value]);
-  };
-
-  const handleAddStop = () => {
-    if (newStop.name) {
-      addArrayField("stops", newStop);
-      setNewStop({
-        name: "",
-        time: "",
-        description: "",
-        additionalCost: 0,
-        image: ""
-      });
-    }
-  };
 
   const handleAddFaq = () => {
     if (newFaq.question && newFaq.answer) {
@@ -631,3 +644,9 @@ export default function ItineraryDetails({ tripData, updateTripData }) {
     </div>
   );
 }
+
+ItineraryDetails.propTypes = {
+  tripData: PropTypes.object.isRequired,
+  updateTripData: PropTypes.func.isRequired,
+  addArrayField: PropTypes.func.isRequired
+};

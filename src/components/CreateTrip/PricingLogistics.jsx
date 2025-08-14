@@ -1,5 +1,24 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import PropTypes from 'prop-types';
+
 export default function PricingLogistics({ tripData, updateTripData, addArrayField }) {
+  const [errors, setErrors] = useState({});
+
+  const validateBasePrice = useCallback((value) => {
+    if (isNaN(value) || value <= 0) {
+      setErrors(prev => ({...prev, basePrice: 'Must be a positive number'}));
+      return false;
+    }
+    setErrors(prev => ({...prev, basePrice: ''}));
+    return true;
+  }, []);
+
+  const handleBasePriceChange = useCallback((e) => {
+    const value = Number(e.target.value);
+    if (validateBasePrice(value)) {
+      updateTripData("basePrice", value);
+    }
+  }, [updateTripData, validateBasePrice]);
     const [newParticipantType, setNewParticipantType] = useState({
         type: "group",
         description: "",
@@ -44,12 +63,13 @@ export default function PricingLogistics({ tripData, updateTripData, addArrayFie
                             <input
                                 type="number"
                                 value={tripData.basePrice || ""}
-                                onChange={(e) => updateTripData("basePrice", Number(e.target.value))}
+                                onChange={handleBasePriceChange}
                                 className="w-32 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 min="0"
                                 required
                             />
                         </div>
+                        {errors.basePrice && <p className="text-red-500 text-sm mt-1">{errors.basePrice}</p>}
                         <p className="text-sm text-gray-500 mt-1">This should cover all major expenses for the trip.</p>
                     </div>
                     
@@ -573,3 +593,9 @@ export default function PricingLogistics({ tripData, updateTripData, addArrayFie
         </div>
     );
 }
+
+PricingLogistics.propTypes = {
+  tripData: PropTypes.object.isRequired,
+  updateTripData: PropTypes.func.isRequired,
+  addArrayField: PropTypes.func.isRequired
+};

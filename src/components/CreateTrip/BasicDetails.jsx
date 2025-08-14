@@ -1,14 +1,46 @@
-import React from "react";
-export default function BasicDetails({ tripData, updateTripData }) {
+import React, { useCallback } from "react";
+import PropTypes from "prop-types";
+
+const BasicDetails = ({ tripData, updateTripData }) => {
+  const handleImageUpload = useCallback(
+    (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Validate image type
+      if (!file.type.match("image.*")) {
+        alert("Please upload an image file");
+        return;
+      }
+
+      // Validate file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Image size should be less than 5MB");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        updateTripData("bannerImage", event.target.result);
+      };
+      reader.readAsDataURL(file);
+    },
+    [updateTripData]
+  );
+
   return (
     <div className="px-2 sm:px-4 md:px-8 lg:px-16 xl:px-32 max-w-4xl mx-auto">
       <h2 className="text-2xl font-bold mb-6">Basic Trip Details</h2>
-      <p className="text-gray-600 mb-8">Let's start with the essentials of your adventure</p>
-      
+      <p className="text-gray-600 mb-8">
+        Let's start with the essentials of your adventure
+      </p>
+
       <div className="space-y-6">
-        {/* 1. Trip Title & Banner Image */}
+        {/* 1. Trip Title */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Trip Title *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Trip Title *
+          </label>
           <input
             type="text"
             value={tripData.tripTitle}
@@ -18,25 +50,21 @@ export default function BasicDetails({ tripData, updateTripData }) {
             maxLength={100}
             required
           />
-          <p className="text-sm text-gray-500 mt-1">{tripData.tripTitle.length}/100</p>
+          <p className="text-sm text-gray-500 mt-1">
+            {tripData.tripTitle.length}/100
+          </p>
         </div>
-        
+
+        {/* Banner Image */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Banner Image *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Banner Image *
+          </label>
           <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files[0];
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onload = (event) => {
-                    updateTripData("bannerImage", event.target.result);
-                  };
-                  reader.readAsDataURL(file);
-                }
-              }}
+              onChange={handleImageUpload}
               className="hidden"
               id="bannerImageUpload"
               required
@@ -59,7 +87,11 @@ export default function BasicDetails({ tripData, updateTripData }) {
           </div>
           <div className="mt-2 p-4 border border-gray-200 rounded-md">
             {tripData.bannerImage ? (
-              <img src={tripData.bannerImage} alt="Banner preview" className="w-full h-40 object-cover rounded" />
+              <img
+                src={tripData.bannerImage}
+                alt="Banner preview"
+                className="w-full h-40 object-cover rounded"
+              />
             ) : (
               <div className="w-full h-40 bg-gray-100 flex items-center justify-center text-gray-400 rounded">
                 Banner preview will appear here
@@ -67,10 +99,12 @@ export default function BasicDetails({ tripData, updateTripData }) {
             )}
           </div>
         </div>
-        
-        {/* 2. Trip Category */}
+
+        {/* Trip Category */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Trip Category *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Trip Category *
+          </label>
           <select
             value={tripData.category}
             onChange={(e) => updateTripData("category", e.target.value)}
@@ -89,15 +123,17 @@ export default function BasicDetails({ tripData, updateTripData }) {
             <option value="luxury">Luxury</option>
           </select>
         </div>
-        
-        {/* 3. Group Type */}
+
+        {/* Group Type */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Group Type *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Group Type *
+          </label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { type: 'public', icon: '🌍', description: 'Open to all' },
-              { type: 'private', icon: '🔒', description: 'Invite only' },
-              { type: 'closed', icon: '📝', description: 'Application required' }
+              { type: "public", icon: "🌍", description: "Open to all" },
+              { type: "private", icon: "🔒", description: "Invite only" },
+              { type: "closed", icon: "📝", description: "Application required" },
             ].map((item) => (
               <button
                 key={item.type}
@@ -105,29 +141,33 @@ export default function BasicDetails({ tripData, updateTripData }) {
                 onClick={() => updateTripData("groupType", item.type)}
                 className={`p-4 border rounded-md text-center ${
                   tripData.groupType === item.type
-                    ? 'border-blue-500 bg-blue-50'
-                    : 'border-gray-300 hover:border-gray-400'
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-300 hover:border-gray-400"
                 }`}
               >
                 <div className="text-xl mb-1">{item.icon}</div>
                 <div className="capitalize">{item.type}</div>
-                <div className="text-xs text-gray-500 mt-1">{item.description}</div>
+                <div className="text-xs text-gray-500 mt-1">
+                  {item.description}
+                </div>
               </button>
             ))}
           </div>
         </div>
-        
-        {/* 4. Booking Process */}
+
+        {/* Booking Process */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Booking Process *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Booking Process *
+          </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
               type="button"
               onClick={() => updateTripData("bookingProcess", "instant")}
               className={`p-4 border rounded-md text-center ${
                 tripData.bookingProcess === "instant"
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-300 hover:border-gray-400"
               }`}
             >
               <div className="text-xl mb-1">⚡</div>
@@ -138,8 +178,8 @@ export default function BasicDetails({ tripData, updateTripData }) {
               onClick={() => updateTripData("bookingProcess", "approval")}
               className={`p-4 border rounded-md text-center ${
                 tripData.bookingProcess === "approval"
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
+                  ? "border-blue-500 bg-blue-50"
+                  : "border-gray-300 hover:border-gray-400"
               }`}
             >
               <div className="text-xl mb-1">👋</div>
@@ -147,38 +187,49 @@ export default function BasicDetails({ tripData, updateTripData }) {
             </button>
           </div>
         </div>
-        
-        {/* 5. Trip Dates */}
+
+        {/* Trip Dates */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-gray-700 font-medium mb-2">Start Date *</label>
+            <label className="block text-gray-700 font-medium mb-2">
+              Start Date *
+            </label>
             <input
               type="date"
               value={tripData.tripStartDate}
               onChange={(e) => updateTripData("tripStartDate", e.target.value)}
-              min={new Date().toISOString().split('T')[0]}
+              min={new Date().toISOString().split("T")[0]}
               className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
-            <p className="text-xs text-gray-500 mt-1">Bookings will be enabled 40 days before the trip</p>
+            <p className="text-xs text-gray-500 mt-1">
+              Bookings will be enabled 40 days before the trip
+            </p>
           </div>
           <div>
-            <label className="block text-gray-700 font-medium mb-2">End Date *</label>
+            <label className="block text-gray-700 font-medium mb-2">
+              End Date *
+            </label>
             <input
               type="date"
               value={tripData.tripEndDate}
               onChange={(e) => updateTripData("tripEndDate", e.target.value)}
-              min={tripData.tripStartDate || new Date().toISOString().split('T')[0]}
+              min={
+                tripData.tripStartDate ||
+                new Date().toISOString().split("T")[0]
+              }
               className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
           </div>
         </div>
-        
-        {/* 6. Trip Locations */}
+
+        {/* Trip Locations */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-gray-700 font-medium mb-2">Pick-up Location *</label>
+            <label className="block text-gray-700 font-medium mb-2">
+              Pick-up Location *
+            </label>
             <input
               type="text"
               value={tripData.meetingLocation}
@@ -189,7 +240,9 @@ export default function BasicDetails({ tripData, updateTripData }) {
             />
           </div>
           <div>
-            <label className="block text-gray-700 font-medium mb-2">Destination *</label>
+            <label className="block text-gray-700 font-medium mb-2">
+              Destination *
+            </label>
             <input
               type="text"
               value={tripData.destination}
@@ -200,10 +253,12 @@ export default function BasicDetails({ tripData, updateTripData }) {
             />
           </div>
         </div>
-        
-        {/* 7. Trip Description */}
+
+        {/* Trip Description */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Trip Description / Highlights *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Trip Description / Highlights *
+          </label>
           <textarea
             value={tripData.description}
             onChange={(e) => updateTripData("description", e.target.value)}
@@ -213,89 +268,86 @@ export default function BasicDetails({ tripData, updateTripData }) {
             required
           ></textarea>
         </div>
-        
-        {/* 19. Payment Options */}
+
+        {/* Payment Options */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Payment Options *</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Payment Options *
+          </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <button
-              type="button"
-              onClick={() => updateTripData("paymentOption", "full")}
-              className={`p-4 border rounded-md text-center ${
-                tripData.paymentOption === "full"
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
-              }`}
-            >
-              <div className="font-medium">Full Payment</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => updateTripData("paymentOption", "partial")}
-              className={`p-4 border rounded-md text-center ${
-                tripData.paymentOption === "partial"
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
-              }`}
-            >
-              <div className="font-medium">Partial Payment</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => updateTripData("paymentOption", "semi-partial")}
-              className={`p-4 border rounded-md text-center ${
-                tripData.paymentOption === "semi-partial"
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
-              }`}
-            >
-              <div className="font-medium">Semi Partial</div>
-              <div className="text-xs text-gray-500">(Trip fee less than ₹1000)</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => updateTripData("paymentOption", "offline")}
-              className={`p-4 border rounded-md text-center ${
-                tripData.paymentOption === "offline"
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300 hover:border-gray-400'
-              }`}
-            >
-              <div className="font-medium">Offline Collection</div>
-            </button>
+            {[
+              { type: "full", label: "Full Payment" },
+              { type: "partial", label: "Partial Payment" },
+              {
+                type: "semi-partial",
+                label: "Semi Partial",
+                note: "(Trip fee less than ₹1000)",
+              },
+              { type: "offline", label: "Offline Collection" },
+            ].map((opt) => (
+              <button
+                key={opt.type}
+                type="button"
+                onClick={() => updateTripData("paymentOption", opt.type)}
+                className={`p-4 border rounded-md text-center ${
+                  tripData.paymentOption === opt.type
+                    ? "border-blue-500 bg-blue-50"
+                    : "border-gray-300 hover:border-gray-400"
+                }`}
+              >
+                <div className="font-medium">{opt.label}</div>
+                {opt.note && (
+                  <div className="text-xs text-gray-500">{opt.note}</div>
+                )}
+              </button>
+            ))}
           </div>
         </div>
-        
-        {/* 20. Social Group Links */}
+
+        {/* Social Group Links */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">Social Group Links</label>
+          <label className="block text-gray-700 font-medium mb-2">
+            Social Group Links
+          </label>
           <div className="space-y-4">
             <div>
-              <label className="block text-gray-600 mb-1">WhatsApp/Telegram Group 1 (Post-payment)</label>
+              <label className="block text-gray-600 mb-1">
+                WhatsApp/Telegram Group 1 (Post-payment)
+              </label>
               <input
                 type="url"
                 value={tripData.socialGroupLink1}
-                onChange={(e) => updateTripData("socialGroupLink1", e.target.value)}
+                onChange={(e) =>
+                  updateTripData("socialGroupLink1", e.target.value)
+                }
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter group link"
               />
             </div>
             <div>
-              <label className="block text-gray-600 mb-1">WhatsApp/Telegram Group 2 (Visa processing)</label>
+              <label className="block text-gray-600 mb-1">
+                WhatsApp/Telegram Group 2 (Visa processing)
+              </label>
               <input
                 type="url"
                 value={tripData.socialGroupLink2}
-                onChange={(e) => updateTripData("socialGroupLink2", e.target.value)}
+                onChange={(e) =>
+                  updateTripData("socialGroupLink2", e.target.value)
+                }
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter group link"
               />
             </div>
             <div>
-              <label className="block text-gray-600 mb-1">Instagram Link (Past trips)</label>
+              <label className="block text-gray-600 mb-1">
+                Instagram Link (Past trips)
+              </label>
               <input
                 type="url"
                 value={tripData.instagramLink}
-                onChange={(e) => updateTripData("instagramLink", e.target.value)}
+                onChange={(e) =>
+                  updateTripData("instagramLink", e.target.value)
+                }
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter Instagram link"
               />
@@ -305,4 +357,11 @@ export default function BasicDetails({ tripData, updateTripData }) {
       </div>
     </div>
   );
-}
+};
+
+BasicDetails.propTypes = {
+  tripData: PropTypes.object.isRequired,
+  updateTripData: PropTypes.func.isRequired,
+};
+
+export default BasicDetails;

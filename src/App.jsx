@@ -4,6 +4,9 @@ import Nav from "./components/Nav";
 import Home from "./pages/Home";
 import Register from "./pages/Register";
 import CreateTrip from "./pages/CreateTrip";
+import Dashboard from "./pages/Dashboard";
+import Register1 from "./pages/Register1";
+import PaymentDetailsForm from "./pages/payment";
 
 function App() {
   return (
@@ -13,6 +16,10 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/create-trip" element={<CreateTrip />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/register1" element={<Register1 />} />
+        <Route path="/payment-details" element={<PaymentDetailsForm />} />
+        {/* Add more routes as needed */}
       </Routes>
     </Router>
   );
