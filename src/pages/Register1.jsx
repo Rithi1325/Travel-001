@@ -400,7 +400,7 @@ function TravelRegistrationForm() {
             {/* Next Button */}
             <button
               type="button"
-              onClick={() => navigate("/payment")} // ✅ go to payment page
+              onClick={() => navigate("/payment")}
               className="w-full bg-blue-600 text-black py-3 px-4 rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md"
             >
               Next

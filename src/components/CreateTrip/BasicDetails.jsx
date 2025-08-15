@@ -1,7 +1,9 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import PropTypes from "prop-types";
 
 const BasicDetails = ({ tripData, updateTripData }) => {
+  const [showPrivateOptions, setShowPrivateOptions] = useState(false);
+  
   const handleImageUpload = useCallback(
     (e) => {
       const file = e.target.files[0];
@@ -27,6 +29,20 @@ const BasicDetails = ({ tripData, updateTripData }) => {
     },
     [updateTripData]
   );
+
+  const handleGroupTypeChange = (type) => {
+    updateTripData("groupType", type);
+    if (type === "private") {
+      setShowPrivateOptions(true);
+      // Set default private sharing option
+      if (!tripData.privateSharingOption) {
+        updateTripData("privateSharingOption", "individual");
+      }
+    } else {
+      setShowPrivateOptions(false);
+      updateTripData("privateSharingOption", "");
+    }
+  };
 
   return (
     <div className="px-2 sm:px-4 md:px-8 lg:px-16 xl:px-32 max-w-4xl mx-auto">
@@ -129,30 +145,81 @@ const BasicDetails = ({ tripData, updateTripData }) => {
           <label className="block text-gray-700 font-medium mb-2">
             Group Type *
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { type: "public", icon: "🌍", description: "Open to all" },
-              { type: "private", icon: "🔒", description: "Invite only" },
-              { type: "closed", icon: "📝", description: "Application required" },
+              { 
+                type: "public", 
+                icon: "🌍", 
+                title: "Public Trip",
+                description: "Open to all travelers. Anyone can discover and join this trip."
+              },
+              { 
+                type: "private", 
+                icon: "🔐", 
+                title: "Private Trip",
+                description: "Only visible to people you share with. Perfect for friends, family, or special groups."
+              },
             ].map((item) => (
-              <button
+              <div 
                 key={item.type}
-                type="button"
-                onClick={() => updateTripData("groupType", item.type)}
-                className={`p-4 border rounded-md text-center ${
+                onClick={() => handleGroupTypeChange(item.type)}
+                className={`p-4 border rounded-lg cursor-pointer transition-all ${
                   tripData.groupType === item.type
-                    ? "border-blue-500 bg-blue-50"
+                    ? "border-blue-500 bg-blue-50 ring-2 ring-blue-200"
                     : "border-gray-300 hover:border-gray-400"
                 }`}
               >
-                <div className="text-xl mb-1">{item.icon}</div>
-                <div className="capitalize">{item.type}</div>
-                <div className="text-xs text-gray-500 mt-1">
-                  {item.description}
+                <div className="flex items-start">
+                  <span className="text-2xl mr-3">{item.icon}</span>
+                  <div>
+                    <h3 className="font-medium text-gray-800">{item.title}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+                  </div>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
+
+          {/* Private Sharing Options */}
+          {showPrivateOptions && (
+            <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <h4 className="font-medium text-gray-700 mb-3">Private Sharing Options</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  {
+                    value: "individual",
+                    icon: "👤",
+                    title: "Individual Sharing",
+                    description: "Share with specific people via email or link"
+                  },
+                  {
+                    value: "group",
+                    icon: "👥",
+                    title: "Group Sharing",
+                    description: "Create a private group that members can join"
+                  }
+                ].map((option) => (
+                  <div
+                    key={option.value}
+                    onClick={() => updateTripData("privateSharingOption", option.value)}
+                    className={`p-3 border rounded-md cursor-pointer transition-colors ${
+                      tripData.privateSharingOption === option.value
+                        ? "border-blue-500 bg-blue-50"
+                        : "border-gray-300 hover:bg-gray-100"
+                    }`}
+                  >
+                    <div className="flex items-start">
+                      <span className="text-xl mr-2">{option.icon}</span>
+                      <div>
+                        <h5 className="font-medium text-gray-800">{option.title}</h5>
+                        <p className="text-xs text-gray-600 mt-1">{option.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Booking Process */}
@@ -267,92 +334,6 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             placeholder="Share what makes your trip unique and exciting"
             required
           ></textarea>
-        </div>
-
-        {/* Payment Options */}
-        <div>
-          <label className="block text-gray-700 font-medium mb-2">
-            Payment Options *
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { type: "full", label: "Full Payment" },
-              { type: "partial", label: "Partial Payment" },
-              {
-                type: "semi-partial",
-                label: "Semi Partial",
-                note: "(Trip fee less than ₹1000)",
-              },
-              { type: "offline", label: "Offline Collection" },
-            ].map((opt) => (
-              <button
-                key={opt.type}
-                type="button"
-                onClick={() => updateTripData("paymentOption", opt.type)}
-                className={`p-4 border rounded-md text-center ${
-                  tripData.paymentOption === opt.type
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-gray-300 hover:border-gray-400"
-                }`}
-              >
-                <div className="font-medium">{opt.label}</div>
-                {opt.note && (
-                  <div className="text-xs text-gray-500">{opt.note}</div>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Social Group Links */}
-        <div>
-          <label className="block text-gray-700 font-medium mb-2">
-            Social Group Links
-          </label>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-gray-600 mb-1">
-                WhatsApp/Telegram Group 1 (Post-payment)
-              </label>
-              <input
-                type="url"
-                value={tripData.socialGroupLink1}
-                onChange={(e) =>
-                  updateTripData("socialGroupLink1", e.target.value)
-                }
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter group link"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-600 mb-1">
-                WhatsApp/Telegram Group 2 (Visa processing)
-              </label>
-              <input
-                type="url"
-                value={tripData.socialGroupLink2}
-                onChange={(e) =>
-                  updateTripData("socialGroupLink2", e.target.value)
-                }
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter group link"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-600 mb-1">
-                Instagram Link (Past trips)
-              </label>
-              <input
-                type="url"
-                value={tripData.instagramLink}
-                onChange={(e) =>
-                  updateTripData("instagramLink", e.target.value)
-                }
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter Instagram link"
-              />
-            </div>
-          </div>
         </div>
       </div>
     </div>

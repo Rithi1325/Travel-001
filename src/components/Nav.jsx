@@ -42,6 +42,15 @@ function Nav() {
               Dashboard
             </Link>
 
+            <Link
+              to="/event-form"
+              className={`px-3 py-2 rounded-md text-sm font-medium hover:text-gray-200 ${
+                isActive("/event-form") ? "bg-blue-700 text-white" : "hover:bg-blue-500"
+              }`}
+            >
+              Events
+            </Link>
+
             <div className="flex space-x-2 ml-4">
               <Link
                 to="/register"
@@ -101,6 +110,16 @@ function Nav() {
             onClick={toggleMenu}
           >
             Dashboard
+          </Link>
+
+          <Link
+            to="/event-form"
+            className={`block px-3 py-2 rounded-md text-base font-medium ${
+              isActive("/event-form") ? "bg-blue-700 text-white" : "text-white hover:bg-blue-500"
+            }`}
+            onClick={toggleMenu}
+          >
+            Events
           </Link>
 
           <div className="mt-4 space-y-2">

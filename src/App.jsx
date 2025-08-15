@@ -7,6 +7,7 @@ import CreateTrip from "./pages/CreateTrip";
 import Dashboard from "./pages/Dashboard";
 import Register1 from "./pages/Register1";
 import PaymentDetailsForm from "./pages/payment";
+import EventForm from "./pages/EventForm";
 
 function App() {
   return (
@@ -18,7 +19,8 @@ function App() {
         <Route path="/create-trip" element={<CreateTrip />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/register1" element={<Register1 />} />
-        <Route path="/payment-details" element={<PaymentDetailsForm />} />
+        <Route path="/payment" element={<PaymentDetailsForm />} />
+        <Route path="/event-form" element={<EventForm />} />
         {/* Add more routes as needed */}
       </Routes>
     </Router>

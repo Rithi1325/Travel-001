@@ -1,41 +1,54 @@
-import React from "react";
+import React from 'react';
+import PropTypes from 'prop-types';
 
-export default function StepNavigation({ steps, currentStep }) {
+const StepNavigation = ({ steps, currentStep }) => {
   return (
     <div className="w-full">
-      <div className="flex justify-between">
-        {steps.map((step, index) => (
-          <div key={index} className="w-full">
-            <div className="relative flex flex-col items-center">
-              <div
-                className={`rounded-full w-10 h-10 flex items-center justify-center ${
-                  index <= currentStep
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-600"
-                }`}
-              >
-                {index + 1}
-              </div>
-              <div
-                className={`mt-2 text-sm text-center ${
-                  index <= currentStep ? "text-blue-600" : "text-gray-500"
-                }`}
-              >
-                {step}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="relative">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gray-200 z-0"></div>
+      {/* Step Indicators */}
+      <div className="flex justify-between relative">
+        {/* Progress line in the background */}
+        <div className="absolute top-4 left-0 right-0 h-1 bg-gray-200 z-0"></div>
+        
+        {/* Active progress line */}
         <div
-          className="absolute top-0 left-0 h-1 bg-blue-600 z-10 transition-all duration-300"
+          className="absolute top-4 left-0 h-1 bg-blue-600 z-10 transition-all duration-300"
           style={{
             width: `${(currentStep / (steps.length - 1)) * 100}%`
           }}
         ></div>
+
+        {/* Step circles and labels */}
+        {steps.map((step, index) => (
+          <div key={index} className="flex flex-col items-center z-20">
+            {/* Step circle */}
+            <div
+              className={`rounded-full w-8 h-8 flex items-center justify-center border-2 ${
+                index <= currentStep
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-gray-300 bg-white text-gray-400'
+              }`}
+            >
+              {index + 1}
+            </div>
+            
+            {/* Step label */}
+            <div
+              className={`mt-2 text-xs text-center ${
+                index <= currentStep ? 'text-blue-600 font-medium' : 'text-gray-500'
+              }`}
+            >
+              {step}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
-}
+};
+
+StepNavigation.propTypes = {
+  steps: PropTypes.arrayOf(PropTypes.string).isRequired,
+  currentStep: PropTypes.number.isRequired,
+};
+
+export default StepNavigation;

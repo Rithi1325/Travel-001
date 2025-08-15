@@ -351,16 +351,71 @@ export default function ItineraryDetails({ tripData, updateTripData, addArrayFie
           </div>
         </div>
         
-        {/* Accommodation */}
+        {/* Accommodation - Updated with Image Upload */}
         <div>
           <label className="block text-gray-700 font-medium mb-2">Accommodation Options *</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            {/* Shared Rooms */}
             <div className="p-4 border border-gray-200 rounded-md">
               <div className="flex items-center mb-2">
                 <span className="text-xl mr-2">👥</span>
                 <span>Shared Rooms</span>
               </div>
               <p className="text-sm text-gray-600 mb-4">Multiple beds per room - great for making friends</p>
+              
+              {/* Image Preview or Upload */}
+              <div className="mb-4">
+                {tripData.accommodation?.sharedImage ? (
+                  <div className="relative">
+                    <img 
+                      src={tripData.accommodation.sharedImage} 
+                      alt="Shared room preview" 
+                      className="w-full h-40 object-cover rounded-md mb-2"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateTripData("accommodation", {
+                        ...(tripData.accommodation || {}),
+                        sharedImage: null
+                      })}
+                      className="absolute top-2 right-2 bg-white rounded-full p-1 shadow"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center">
+                    <label className="cursor-pointer">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              updateTripData("accommodation", {
+                                ...(tripData.accommodation || {}),
+                                sharedImage: event.target.result
+                              });
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                        className="hidden"
+                      />
+                      <div className="flex flex-col items-center">
+                        <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span className="text-sm text-gray-600">Upload shared room image</span>
+                        <span className="text-xs text-gray-500">Recommended: 800x600px</span>
+                      </div>
+                    </label>
+                  </div>
+                )}
+              </div>
+              
               <div className="flex flex-col sm:flex-row items-start sm:items-center">
                 <span className="mr-2">Price per person per night (₹)</span>
                 <input
@@ -376,12 +431,68 @@ export default function ItineraryDetails({ tripData, updateTripData, addArrayFie
                 />
               </div>
             </div>
+
+            {/* Private Rooms */}
             <div className="p-4 border border-gray-200 rounded-md">
               <div className="flex items-center mb-2">
                 <span className="text-xl mr-2">🏠</span>
                 <span>Private Rooms</span>
               </div>
               <p className="text-sm text-gray-600 mb-4">Individual rooms for privacy and comfort</p>
+              
+              {/* Image Preview or Upload */}
+              <div className="mb-4">
+                {tripData.accommodation?.privateImage ? (
+                  <div className="relative">
+                    <img 
+                      src={tripData.accommodation.privateImage} 
+                      alt="Private room preview" 
+                      className="w-full h-40 object-cover rounded-md mb-2"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateTripData("accommodation", {
+                        ...(tripData.accommodation || {}),
+                        privateImage: null
+                      })}
+                      className="absolute top-2 right-2 bg-white rounded-full p-1 shadow"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center">
+                    <label className="cursor-pointer">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              updateTripData("accommodation", {
+                                ...(tripData.accommodation || {}),
+                                privateImage: event.target.result
+                              });
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                        className="hidden"
+                      />
+                      <div className="flex flex-col items-center">
+                        <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span className="text-sm text-gray-600">Upload private room image</span>
+                        <span className="text-xs text-gray-500">Recommended: 800x600px</span>
+                      </div>
+                    </label>
+                  </div>
+                )}
+              </div>
+              
               <div className="flex flex-col sm:flex-row items-start sm:items-center">
                 <span className="mr-2">Price per person per night (₹)</span>
                 <input
@@ -398,6 +509,7 @@ export default function ItineraryDetails({ tripData, updateTripData, addArrayFie
               </div>
             </div>
           </div>
+          
           <div className="flex items-center">
             <input
               type="checkbox"
@@ -627,18 +739,6 @@ export default function ItineraryDetails({ tripData, updateTripData, addArrayFie
               </div>
             </div>
           </div>
-        </div>
-        
-        {/* Trip Tags */}
-        <div>
-          <label className="block text-gray-700 font-medium mb-2">Trip Tags *</label>
-          <input
-            type="text"
-            value={tripData.tags?.join(", ") || ""}
-            onChange={(e) => updateTripData("tags", e.target.value.split(",").map(tag => tag.trim()))}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Add comma separated tags (e.g., adventure, hiking, nature)"
-          />
         </div>
       </div>
     </div>

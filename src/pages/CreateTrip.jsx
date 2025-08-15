@@ -2,13 +2,16 @@ import React, { useState } from "react";
 import StepNavigation from "../components/CreateTrip/StepNavigation";
 import BasicDetails from "../components/CreateTrip/BasicDetails";
 import ItineraryDetails from "../components/CreateTrip/ItineraryDetails";
-import PricingLogistics from "../components/CreateTrip/PricingLogistics";
+import PricingSection from "../components/CreateTrip/PricingSection";
+import LogisticsSection from "../components/CreateTrip/LogisticsSection";
 import ReviewPublish from "../components/CreateTrip/ReviewPublish";
+
 export default function CreateTrip() {
   const steps = [
     "Basic Details",
     "Itinerary & Details",
-    "Pricing & Logistics",
+    "Pricing",
+    "Logistics",
     "Review & Publish"
   ];
 
@@ -36,21 +39,27 @@ export default function CreateTrip() {
     exclusions: [],
     faqs: [],
     
-    // Pricing & Logistics
+    // Pricing
     basePrice: 0,
     minParticipants: 1,
     maxParticipants: 10,
+    paymentOption: "full",
+    pricing: {},
+    vendorFees: [],
+    participantTypes: [],
+    
+    // Logistics
     genderPreferences: {},
     bookingDeadline: "",
-    paymentOption: "full",
     socialGroupLinks: [],
     registrationFormLink: "",
     tripTags: [],
+    visaProcess: {},
+    bookingTimeline: {},
+    transportOptions: [],
+    visaDocuments: [],
     
     // Additional
-    visaProcess: {},
-    participantTypes: [],
-    bookingTimeline: {},
     additionalFields: []
   });
 
@@ -66,20 +75,29 @@ export default function CreateTrip() {
   };
 
   const StepComponents = [
-    <BasicDetails tripData={tripData} updateTripData={updateTripData} />,
+    <BasicDetails key="basic" tripData={tripData} updateTripData={updateTripData} />,
     <ItineraryDetails 
+      key="itinerary"
       tripData={tripData} 
       updateTripData={updateTripData} 
       addArrayField={addArrayField} 
     />,
-    <PricingLogistics 
+    <PricingSection 
+      key="pricing"
       tripData={tripData} 
       updateTripData={updateTripData} 
       addArrayField={addArrayField} 
     />,
-    <ReviewPublish tripData={tripData} />
+    <LogisticsSection 
+      key="logistics"
+      tripData={tripData} 
+      updateTripData={updateTripData} 
+      addArrayField={addArrayField} 
+    />,
+    <ReviewPublish key="review" tripData={tripData} />
   ];
 
+  // ... rest of the component remains the same ...
   return (
     <div className="min-h-screen bg-gray-50 font-cormorant">
       {/* Hero Section */}
@@ -105,7 +123,9 @@ export default function CreateTrip() {
         <StepNavigation steps={steps} currentStep={currentStep} />
 
         {/* Step Content */}
-        <div className="mt-6 sm:mt-8 px-2 sm:px-4">{StepComponents[currentStep]}</div>
+        <div className="mt-6 sm:mt-8 px-2 sm:px-4">
+          {StepComponents[currentStep]}
+        </div>
 
         {/* Navigation Buttons */}
         <div className="flex flex-col sm:flex-row justify-between mt-8 sm:mt-10 gap-3">

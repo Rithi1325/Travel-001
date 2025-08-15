@@ -1,16 +1,2 @@
 @import "tailwindcss";
 
-
-@layer base {
-  html {
-    font-family: 'Cormorant Garamond', serif;
-  }
-}
-
-.font-cormorant {
-  font-family: 'Cormorant Garamond', serif;
-}
-
-.font-oleo {
-  font-family: 'Oleo Script', cursive;
-}
