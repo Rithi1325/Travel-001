@@ -59,7 +59,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
           </label>
           <input
             type="text"
-            value={tripData.tripTitle}
+            value={tripData.tripTitle || ""}
             onChange={(e) => updateTripData("tripTitle", e.target.value)}
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Enter your trip title"
@@ -67,7 +67,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             required
           />
           <p className="text-sm text-gray-500 mt-1">
-            {tripData.tripTitle.length}/100
+            {(tripData.tripTitle || "").length}/100
           </p>
         </div>
 
@@ -122,7 +122,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             Trip Category *
           </label>
           <select
-            value={tripData.category}
+            value={tripData.category || ""}
             onChange={(e) => updateTripData("category", e.target.value)}
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             required
@@ -263,7 +263,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             </label>
             <input
               type="date"
-              value={tripData.tripStartDate}
+              value={tripData.tripStartDate || ""}
               onChange={(e) => updateTripData("tripStartDate", e.target.value)}
               min={new Date().toISOString().split("T")[0]}
               className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -279,7 +279,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             </label>
             <input
               type="date"
-              value={tripData.tripEndDate}
+              value={tripData.tripEndDate || ""}
               onChange={(e) => updateTripData("tripEndDate", e.target.value)}
               min={
                 tripData.tripStartDate ||
@@ -299,7 +299,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             </label>
             <input
               type="text"
-              value={tripData.meetingLocation}
+              value={tripData.meetingLocation || ""}
               onChange={(e) => updateTripData("meetingLocation", e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Enter pick-up location"
@@ -312,7 +312,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             </label>
             <input
               type="text"
-              value={tripData.destination}
+              value={tripData.destination || ""}
               onChange={(e) => updateTripData("destination", e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Enter destination"
@@ -327,7 +327,7 @@ const BasicDetails = ({ tripData, updateTripData }) => {
             Trip Description / Highlights *
           </label>
           <textarea
-            value={tripData.description}
+            value={tripData.description || ""}
             onChange={(e) => updateTripData("description", e.target.value)}
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             rows={5}

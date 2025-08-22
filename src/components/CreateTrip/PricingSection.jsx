@@ -1,358 +1,203 @@
 import React, { useState } from "react";
-import PropTypes from 'prop-types';
 
-export default function PricingSection({ tripData, updateTripData }) {
-  const [currency, setCurrency] = useState("EUR");
+export default function VendorPaymentSection() {
+  const [currency, setCurrency] = useState("INR");
+  const [settleToVendor, setSettleToVendor] = useState(false);
 
-  const handleCostChange = (field, value) => {
-    updateTripData("pricing", {
-      ...tripData.pricing,
-      [field]: Number(value)
-    });
+  // Costs
+  const [accommodation, setAccommodation] = useState(0);
+  const [transport, setTransport] = useState(0);
+  const [activities, setActivities] = useState(0);
+  const [bufferPercent, setBufferPercent] = useState(10);
+  const [fee, setFee] = useState(0);
+  const [tripMates, setTripMates] = useState(1);
+
+  // Reset everything
+  const resetCalculator = () => {
+    setAccommodation(0);
+    setTransport(0);
+    setActivities(0);
+    setBufferPercent(10);
+    setFee(0);
+    setTripMates(1);
   };
 
-  const handleBufferChange = (e) => {
-    const value = Number(e.target.value);
-    updateTripData("pricing", {
-      ...tripData.pricing,
-      bufferPercentage: value
-    });
-  };
-
-  const handleFeeChange = (e) => {
-    const value = Number(e.target.value);
-    updateTripData("pricing", {
-      ...tripData.pricing,
-      yourFee: value
-    });
-  };
-
+  // Total Calculation
   const calculateTotal = () => {
-    const { accommodation = 0, transportation = 0, activities = 0, bufferPercentage = 10, yourFee = 0 } = tripData.pricing || {};
-    const subtotal = accommodation + transportation + activities;
-    const bufferAmount = subtotal * (bufferPercentage / 100);
-    return subtotal + bufferAmount + yourFee;
+    const acc = Number(accommodation) || 0;
+    const trn = Number(transport) || 0;
+    const act = Number(activities) || 0;
+    const buf = ((Number(bufferPercent) || 0) / 100) * (acc + trn + act);
+    const serviceFee = Number(fee) || 0;
+
+    const total = acc + trn + act + buf + serviceFee;
+    return {
+      total,
+      perMate: tripMates > 0 ? total / tripMates : total,
+    };
   };
+
+  const { total, perMate } = calculateTotal();
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6">Cost per TripMate</h2>
-      
-      {/* Currency Selector */}
-      <div className="mb-6">
-        <label className="block text-gray-700 font-medium mb-2">Currency</label>
+    <div className="p-6 max-w-2xl mx-auto bg-white shadow-md rounded-2xl space-y-6">
+      {/* Currency Dropdown */}
+      <div>
+        <label className="block text-sm font-medium mb-1">Currency</label>
         <select
           value={currency}
           onChange={(e) => setCurrency(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-md"
+          className="w-full border rounded-lg p-2"
         >
-          <option value="EUR">EUR</option>
-          <option value="USD">USD</option>
-          <option value="GBP">GBP</option>
-          <option value="INR">INR</option>
+          <option value="INR">INR (₹)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
         </select>
-        <p className="text-sm text-gray-500 mt-1">
-          Keep in mind cost of accommodation + local transport + any other activities if applicable. 
-          Exclude flight costs to/from the destination.
-        </p>
       </div>
 
-      {/* Cost Calculator */}
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold">Cost calculator</h3>
-          <button 
-            type="button" 
-            className="text-blue-600 hover:text-blue-800"
-            onClick={() => updateTripData("pricing", {})}
+      {/* Settle with Vendor Toggle */}
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">Settle directly with vendor</span>
+        <label className="inline-flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            checked={settleToVendor}
+            onChange={() => setSettleToVendor(!settleToVendor)}
+            className="sr-only"
+          />
+          <div
+            className={`w-11 h-6 rounded-full transition-colors duration-300 ${
+              settleToVendor ? "bg-green-500" : "bg-gray-300"
+            }`}
           >
-            RESET
-          </button>
-        </div>
-
-        {/* Accommodation */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3">Accommodation (per TripMate)</h4>
-          <div className="space-y-3">
-            {tripData.pricing?.accommodationItems?.map((item, index) => (
-              <div key={index} className="flex items-center">
-                <input
-                  type="text"
-                  value={item.name}
-                  onChange={(e) => {
-                    const updated = [...tripData.pricing.accommodationItems];
-                    updated[index].name = e.target.value;
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      accommodationItems: updated
-                    });
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md"
-                  placeholder="Location"
-                />
-                <input
-                  type="number"
-                  value={item.cost || ""}
-                  onChange={(e) => {
-                    const updated = [...tripData.pricing.accommodationItems];
-                    updated[index].cost = Number(e.target.value);
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      accommodationItems: updated,
-                      accommodation: updated.reduce((sum, item) => sum + (item.cost || 0), 0)
-                    });
-                  }}
-                  className="w-24 px-3 py-2 border-t border-b border-gray-300"
-                  placeholder="Cost"
-                />
-                <span className="px-3 py-2 border border-gray-300 bg-gray-100 rounded-r-md">
-                  {currency}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const updated = [...tripData.pricing.accommodationItems];
-                    updated.splice(index, 1);
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      accommodationItems: updated,
-                      accommodation: updated.reduce((sum, item) => sum + (item.cost || 0), 0)
-                    });
-                  }}
-                  className="ml-2 text-red-500 hover:text-red-700"
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                const currentItems = tripData.pricing?.accommodationItems || [];
-                updateTripData("pricing", {
-                  ...tripData.pricing,
-                  accommodationItems: [...currentItems, { name: "", cost: 0 }]
-                });
-              }}
-              className="flex items-center text-blue-600 hover:text-blue-800"
-            >
-              <span className="mr-1">+</span> ADD COST
-            </button>
+            <div
+              className={`w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-300 ${
+                settleToVendor ? "translate-x-6" : "translate-x-1"
+              }`}
+            ></div>
           </div>
-        </div>
+        </label>
+      </div>
 
-        {/* Transportation */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3">Transportation (per TripMate)</h4>
-          <div className="space-y-3">
-            {tripData.pricing?.transportationItems?.map((item, index) => (
-              <div key={index} className="flex items-center">
-                <input
-                  type="text"
-                  value={item.name}
-                  onChange={(e) => {
-                    const updated = [...tripData.pricing.transportationItems];
-                    updated[index].name = e.target.value;
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      transportationItems: updated
-                    });
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md"
-                  placeholder="Route (e.g., FROM INDIA TO INDIA)"
-                />
-                <input
-                  type="number"
-                  value={item.cost || ""}
-                  onChange={(e) => {
-                    const updated = [...tripData.pricing.transportationItems];
-                    updated[index].cost = Number(e.target.value);
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      transportationItems: updated,
-                      transportation: updated.reduce((sum, item) => sum + (item.cost || 0), 0)
-                    });
-                  }}
-                  className="w-24 px-3 py-2 border-t border-b border-gray-300"
-                  placeholder="Cost"
-                />
-                <span className="px-3 py-2 border border-gray-300 bg-gray-100 rounded-r-md">
-                  {currency}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const updated = [...tripData.pricing.transportationItems];
-                    updated.splice(index, 1);
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      transportationItems: updated,
-                      transportation: updated.reduce((sum, item) => sum + (item.cost || 0), 0)
-                    });
-                  }}
-                  className="ml-2 text-red-500 hover:text-red-700"
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                const currentItems = tripData.pricing?.transportationItems || [];
-                updateTripData("pricing", {
-                  ...tripData.pricing,
-                  transportationItems: [...currentItems, { name: "", cost: 0 }]
-                });
-              }}
-              className="flex items-center text-blue-600 hover:text-blue-800"
-            >
-              <span className="mr-1">+</span> ADD COST
-            </button>
-          </div>
+      {/* If checked → Vendor Instructions */}
+      {settleToVendor && (
+        <div className="space-y-3">
+          <h3 className="text-md font-semibold">Vendor Payment Instructions</h3>
+          <p className="text-sm text-gray-600">
+            Travelers will pay the vendor directly instead of through the
+            platform. Ensure settlement is made within 3 business days.
+          </p>
+          <p className="text-sm font-medium">
+            Estimated Cost Range: {currency} 5,000 – 10,000
+          </p>
         </div>
+      )}
 
-        {/* Other Activities */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3">Other Activities (per TripMate)</h4>
-          <div className="space-y-3">
-            {tripData.pricing?.activityItems?.map((item, index) => (
-              <div key={index} className="flex items-center">
-                <input
-                  type="text"
-                  value={item.name}
-                  onChange={(e) => {
-                    const updated = [...tripData.pricing.activityItems];
-                    updated[index].name = e.target.value;
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      activityItems: updated
-                    });
-                  }}
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md"
-                  placeholder="Activity name"
-                />
-                <input
-                  type="number"
-                  value={item.cost || ""}
-                  onChange={(e) => {
-                    const updated = [...tripData.pricing.activityItems];
-                    updated[index].cost = Number(e.target.value);
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      activityItems: updated,
-                      activities: updated.reduce((sum, item) => sum + (item.cost || 0), 0)
-                    });
-                  }}
-                  className="w-24 px-3 py-2 border-t border-b border-gray-300"
-                  placeholder="Cost"
-                />
-                <span className="px-3 py-2 border border-gray-300 bg-gray-100 rounded-r-md">
-                  {currency}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const updated = [...tripData.pricing.activityItems];
-                    updated.splice(index, 1);
-                    updateTripData("pricing", {
-                      ...tripData.pricing,
-                      activityItems: updated,
-                      activities: updated.reduce((sum, item) => sum + (item.cost || 0), 0)
-                    });
-                  }}
-                  className="ml-2 text-red-500 hover:text-red-700"
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                const currentItems = tripData.pricing?.activityItems || [];
-                updateTripData("pricing", {
-                  ...tripData.pricing,
-                  activityItems: [...currentItems, { name: "", cost: 0 }]
-                });
-              }}
-              className="flex items-center text-blue-600 hover:text-blue-800"
-            >
-              <span className="mr-1">+</span> ADD COST
-            </button>
-          </div>
-        </div>
-
-        {/* Buffer */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3">Buffer(%)</h4>
-          <div className="flex items-center">
-            <input
-              type="number"
-              value={tripData.pricing?.bufferPercentage || 10}
-              onChange={handleBufferChange}
-              className="w-24 px-3 py-2 border border-gray-300 rounded-l-md"
-              min="0"
-              max="100"
-            />
-            <span className="px-3 py-2 border border-gray-300 bg-gray-100 rounded-r-md">
-              %
-            </span>
-          </div>
-          <p className="text-sm text-gray-500 mt-1">Cover unexpected costs (10% recommended)</p>
-        </div>
-
-        {/* Your Fee */}
-        <div className="mb-6">
-          <h4 className="font-medium mb-3">Your Fee</h4>
-          <div className="flex items-center">
-            <input
-              type="number"
-              value={tripData.pricing?.yourFee || ""}
-              onChange={handleFeeChange}
-              className="w-24 px-3 py-2 border border-gray-300 rounded-l-md"
-              placeholder="0"
-              min="0"
-            />
-            <span className="px-3 py-2 border border-gray-300 bg-gray-100 rounded-r-md">
-              {currency}
-            </span>
-          </div>
-          <p className="text-sm text-gray-500 mt-1">You can add an extra fee</p>
-        </div>
-
-        {/* Total Cost */}
-        <div className="mt-8 pt-4 border-t border-gray-200">
-          <h3 className="font-bold text-lg mb-2">Cost per TripMate</h3>
+      {/* If unchecked → Cost Calculator */}
+      {!settleToVendor && (
+        <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <span>Total:</span>
-            <span className="font-bold text-xl">
-              {currency} {calculateTotal().toFixed(2)}
-            </span>
+            <h3 className="text-md font-semibold">Cost Calculator</h3>
+            <button
+              onClick={resetCalculator}
+              className="px-3 py-1 bg-gray-200 rounded-lg text-sm hover:bg-gray-300"
+            >
+              RESET
+            </button>
+          </div>
+
+          {/* Cost Inputs */}
+          <div className="space-y-3">
+            <div>
+              <label className="block text-sm font-medium">
+                Accommodation (per TripMate)
+              </label>
+              <input
+                type="number"
+                value={accommodation}
+                onChange={(e) => setAccommodation(Number(e.target.value))}
+                className="w-full border rounded-lg p-2"
+                min="0"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium">
+                Transportation (per TripMate)
+              </label>
+              <input
+                type="number"
+                value={transport}
+                onChange={(e) => setTransport(Number(e.target.value))}
+                className="w-full border rounded-lg p-2"
+                min="0"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium">
+                Other Activities (per TripMate)
+              </label>
+              <input
+                type="number"
+                value={activities}
+                onChange={(e) => setActivities(Number(e.target.value))}
+                className="w-full border rounded-lg p-2"
+                min="0"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium">Buffer (%)</label>
+              <input
+                type="number"
+                value={bufferPercent}
+                onChange={(e) => setBufferPercent(Number(e.target.value))}
+                className="w-full border rounded-lg p-2"
+                min="0"
+              />
+              <p className="text-xs text-gray-500">
+                Cover unexpected costs (10% recommended)
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium">Your Fee</label>
+              <input
+                type="number"
+                value={fee}
+                onChange={(e) => setFee(Number(e.target.value))}
+                className="w-full border rounded-lg p-2"
+                min="0"
+              />
+              <p className="text-xs text-gray-500">Optional extra fee</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium">
+                Number of TripMates
+              </label>
+              <input
+                type="number"
+                value={tripMates}
+                onChange={(e) => setTripMates(Number(e.target.value))}
+                className="w-full border rounded-lg p-2"
+                min="1"
+              />
+            </div>
+          </div>
+
+          {/* Results */}
+          <div className="pt-4 border-t">
+            <p className="text-sm font-medium">
+              Cost per TripMate: {currency} {perMate.toFixed(2)}
+            </p>
+            <p className="text-lg font-semibold">
+              Total: {currency} {total.toFixed(2)}
+            </p>
           </div>
         </div>
-      </div>
-
-      {/* Navigation Buttons */}
-      <div className="flex justify-between mt-8">
-        <button
-          type="button"
-          className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
-        >
-          BACK
-        </button>
-        <button
-          type="button"
-          className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-        >
-          NEXT
-        </button>
-      </div>
+      )}
     </div>
   );
 }
-
-PricingSection.propTypes = {
-  tripData: PropTypes.object.isRequired,
-  updateTripData: PropTypes.func.isRequired
-};
